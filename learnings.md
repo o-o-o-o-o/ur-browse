@@ -1239,3 +1239,11 @@ The pot exited with status 141 when the CLI sent its first request; the CLI prin
 accepted fd, but a write to a closed pipe elsewhere still raised SIGPIPE and the default action
 killed the process. Fix: `signal(SIGPIPE, SIG_IGN)` in `IPCServer.start` (UrKit), so every Ur app
 gets it. Diagnose by running the binary in the foreground and reading `$?`: 141 = 128 + SIGPIPE.
+
+## Blank page after a failed first load (2026-12-16)
+
+A pot started at login (network or DNS not up yet) loaded `defaultUrl` once, the load failed
+silently (no `WKNavigationDelegate`), and the web view stayed blank for the life of the pot.
+`site`/`open` reuse the session for a known site, so nothing retried. Fix: `SidebarPanel` is the
+navigation delegate and retries a failed provisional load up to 6 times (3 s, 6 s, …). Loading the
+same URL by hand later worked, which is how the cause showed.

@@ -4,7 +4,8 @@ import UrKit
 
 private let PICKER_HEIGHT: CGFloat = 260
 
-class SidebarPanel: NSPanel, NSToolbarDelegate {
+class SidebarPanel: NSPanel, NSToolbarDelegate, WKNavigationDelegate {
+    private var loadRetries: [ObjectIdentifier: Int] = [:]
     private let config: AppConfig
     let pot: Pot
     private(set) var store: SiteStore              // sites, temporary sites, shortcuts, ids
@@ -235,10 +236,30 @@ class SidebarPanel: NSPanel, NSToolbarDelegate {
         wv.translatesAutoresizingMaskIntoConstraints = false
         // Default WKWebView UA omits "Version/… Safari/…"; some login flows reject that.
         wv.customUserAgent = Self.safariUserAgent
+        wv.navigationDelegate = self
         wv.enableInspection()
         wv.onOpenExternally = { [weak self] in self?.openInExternalBrowser() }
         wv.onCopyURL        = { [weak self] in self?.copyCurrentURL() }
         return wv
+    }
+
+    // A load that fails at launch (network or DNS not up yet at login) would leave the page blank
+    // for the life of the pot. Retry with growing delay; the retry count resets on success.
+    func webView(_ wv: WKWebView, didFailProvisionalNavigation _: WKNavigation!, withError error: Error) {
+        let e = error as NSError
+        guard e.domain == NSURLErrorDomain, e.code != NSURLErrorCancelled,
+              let url = e.userInfo[NSURLErrorFailingURLErrorKey] as? URL else { return }
+        let id = ObjectIdentifier(wv)
+        let n = loadRetries[id, default: 0]
+        guard n < 6 else { return }
+        loadRetries[id] = n + 1
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3 * Double(n + 1)) { [weak wv] in
+            wv?.load(URLRequest(url: url))
+        }
+    }
+
+    func webView(_ wv: WKWebView, didFinish _: WKNavigation!) {
+        loadRetries[ObjectIdentifier(wv)] = nil
     }
 
     // Suppresses the page's own scrollbar track; scrolling via trackpad/keyboard is unaffected.
