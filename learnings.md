@@ -1247,3 +1247,14 @@ silently (no `WKNavigationDelegate`), and the web view stayed blank for the life
 `site`/`open` reuse the session for a known site, so nothing retried. Fix: `SidebarPanel` is the
 navigation delegate and retries a failed provisional load up to 6 times (3 s, 6 s, …). Loading the
 same URL by hand later worked, which is how the cause showed.
+
+## Reading a pot's live DOM with a temporary slip (2026-12-16)
+
+There is no `eval` verb, and a page state like "after a reply" cannot be reached from a headless
+test browser (duck.ai asks to accept its terms there). Workaround: put a temporary `slip/zz-probe.js`
+in the pot that writes a compact description of the DOM into `document.title` once per second, then
+read it with `ur-browse <pot> current --json` (`title`). Reload with `ur-browse <pot> slip`, and
+delete the probe file afterwards. Used to write the duck.ai slip (`llm` pot) against hashed class
+names: select by `data-testid`, `aria-label` and child position (`:has()`, `:nth-child`), never by
+class. "Home vs chat" on duck.ai: the input form is the 2nd child of its container on home and the
+3rd in a chat. A rule that hides the form's previous sibling hides the whole conversation in a chat.
