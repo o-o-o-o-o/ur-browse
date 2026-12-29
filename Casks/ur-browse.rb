@@ -2,8 +2,8 @@
 # frozen_string_literal: true
 
 cask "ur-browse" do
-  version "0.6.4"
-  sha256 "e911de3e26735c92b1f06965c6ade8fde47bf56b511d9f3fa41d62e1ec776077"
+  version "0.7.0"
+  sha256 "568cec76a20da747f5e2ae753d080f68a894a17c0e7c854e64bb55fed2a9d954"
 
   url "https://github.com/o-o-o-o-o/ur-browse/releases/download/v#{version}/UrBrowse-v#{version}.zip"
   name "ur-Browse"
