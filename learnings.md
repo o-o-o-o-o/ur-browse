@@ -1258,3 +1258,10 @@ delete the probe file afterwards. Used to write the duck.ai slip (`llm` pot) aga
 names: select by `data-testid`, `aria-label` and child position (`:has()`, `:nth-child`), never by
 class. "Home vs chat" on duck.ai: the input form is the 2nd child of its container on home and the
 3rd in a chat. A rule that hides the form's previous sibling hides the whole conversation in a chat.
+
+## duck.ai slip: a web-search reply hid the answer (2026-12-29)
+
+The slip hid reply children 2 (model name) and 4 (actions) until hover. A web-search reply adds a
+"Searching the web" block, so child 4 was the answer. Fix: select the model name with `h3 + div` and
+the actions row with `:has(button[aria-label="Positive feedback"])`. In a slip, identify a block by
+its content, not by its index.
