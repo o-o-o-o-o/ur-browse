@@ -1265,3 +1265,11 @@ The slip hid reply children 2 (model name) and 4 (actions) until hover. A web-se
 "Searching the web" block, so child 4 was the answer. Fix: select the model name with `h3 + div` and
 the actions row with `:has(button[aria-label="Positive feedback"])`. In a slip, identify a block by
 its content, not by its index.
+
+## BetterTouchTool app gestures do not fire on the panel (2026-12-29)
+
+The panel is a non-activating panel of an accessory app, so ur-Browse does not become the front app
+when the panel takes keys. BetterTouchTool selects app-only gestures by the front app. A page also
+cannot count fingers. So the app reads the trackpad touches itself (`Swipe.swift`,
+`BrowseWebView`) and sends `ur-swipe` to the page. `ur-browse throw` starts the pot with the
+installed app: to test a local build, quit that pot, then `open -n ./ur-Browse.app --args --pot X`.

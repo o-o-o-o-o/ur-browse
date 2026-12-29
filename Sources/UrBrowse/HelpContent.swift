@@ -185,6 +185,9 @@ enum HelpContent {
         <p>Every <code>*.js</code> and <code>*.css</code> file in
         <code>~/.config/ur/browse/\#(name)/slip/</code> is injected into the pot's pages, in file-name order.
         Reload with <code>ur-browse \#(name) slip</code>.</p>
+        <p>A three-finger swipe sends the page an <code>ur-swipe</code> event
+        (<code>detail.direction</code>: left, right, up, down).
+        Turn off the macOS three-finger swipe gestures first.</p>
         <pre>// ==UserScript==
         // @name     Quiet GitHub
         // @match    https://github.com/*

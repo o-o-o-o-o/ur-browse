@@ -86,6 +86,7 @@ struct AppConfig: Codable {
     var defaultUrl: String
     var chrome: Bool            // false = no title bar or toolbar, keyboard-only nav
     var stripeHeight: Double    // height of the top progress bar in points; 0 = disabled
+    var swipeDistance: Double   // three-finger swipe travel, as a fraction of the trackpad width; 0 = off
     var externalBrowser: String // app name or bundle ID, default "Safari"
     var pinned: String?         // nil = no shortcuts | "auto" = ⌘1–9 for first 9 sites | "manual" = per-site shortcut field
     var hotkeys: HotkeysConfig
@@ -95,7 +96,7 @@ struct AppConfig: Codable {
 
     enum CodingKeys: String, CodingKey {
         case name, glaze, color, width, height, x, y, frame, frames, frameAuto, defaultUrl, chrome
-        case stripeHeight, externalBrowser, pinned, hotkeys, sites, sitesCommand, ephemeral
+        case stripeHeight, swipeDistance, externalBrowser, pinned, hotkeys, sites, sitesCommand, ephemeral
     }
 
     // All fields optional in JSON — everything has a sane default
@@ -110,6 +111,7 @@ struct AppConfig: Codable {
         defaultUrl   = (try? c.decode(String.self,          forKey: .defaultUrl))   ?? "https://google.com"
         chrome          = (try? c.decode(Bool.self,            forKey: .chrome))          ?? true
         stripeHeight    = (try? c.decode(Double.self,          forKey: .stripeHeight))    ?? 2
+        swipeDistance   = (try? c.decode(Double.self,          forKey: .swipeDistance))   ?? 0.1
         externalBrowser = (try? c.decode(String.self,          forKey: .externalBrowser)) ?? "Safari"
         let rawPinned   =  try? c.decode(String.self,          forKey: .pinned)
         pinned          = rawPinned.flatMap { ["auto", "manual"].contains($0) ? $0 : nil }
@@ -136,6 +138,7 @@ struct AppConfig: Codable {
         try c.encode(defaultUrl, forKey: .defaultUrl)
         try c.encode(chrome, forKey: .chrome)
         try c.encode(stripeHeight, forKey: .stripeHeight)
+        try c.encode(swipeDistance, forKey: .swipeDistance)
         try c.encode(externalBrowser, forKey: .externalBrowser)
         try c.encodeIfPresent(pinned, forKey: .pinned)
         try c.encode(hotkeys, forKey: .hotkeys)
@@ -149,7 +152,7 @@ struct AppConfig: Codable {
          frame: String? = nil, frames: [String: FramePreset]? = nil,
          frameAuto: FrameAutoConfig? = nil,
          defaultUrl: String = "https://google.com", chrome: Bool = true,
-         stripeHeight: Double = 2, externalBrowser: String = "Safari",
+         stripeHeight: Double = 2, swipeDistance: Double = 0.1, externalBrowser: String = "Safari",
          pinned: String? = nil, hotkeys: HotkeysConfig = HotkeysConfig(),
          sites: [SiteConfig] = AppConfig.builtinSites, sitesCommand: String? = nil,
          ephemeral: Bool = false) {
@@ -157,7 +160,7 @@ struct AppConfig: Codable {
         self.height = height; self.x = x; self.y = y
         self.frame = frame; self.frames = frames; self.frameAuto = frameAuto
         self.defaultUrl = defaultUrl; self.chrome = chrome
-        self.stripeHeight = stripeHeight; self.externalBrowser = externalBrowser
+        self.stripeHeight = stripeHeight; self.swipeDistance = swipeDistance; self.externalBrowser = externalBrowser
         self.pinned = pinned; self.hotkeys = hotkeys; self.sites = sites
         self.sitesCommand = sitesCommand
         self.ephemeral = ephemeral

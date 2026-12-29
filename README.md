@@ -143,6 +143,7 @@ built-in defaults are used.
 | `defaultUrl`      | string  | URL loaded on launch and with ⌘0. Default: `https://google.com`. |
 | `chrome`          | bool    | `false` = no title bar or toolbar, keyboard-only navigation. Default: `true`. |
 | `stripeHeight`    | number  | Height of the top progress bar in points; `0` disables it. Default: 2. |
+| `swipeDistance`   | number  | Three-finger swipe travel, as a fraction of the trackpad width; `0` disables it. Default: 0.1. |
 | `externalBrowser` | string  | App name or bundle ID for ⌘⇧O. Default: `Safari`. |
 | `pinned`          | string  | `"auto"` = ⌘1–9 for the first 9 sites; `"manual"` = per-site `shortcut`; omit for none. |
 | `hotkeys`         | object  | `toggle`, `sites`, `next`, `prev` chords such as `"cmd+shift+\\"`. `null` or `""` disables one. |
@@ -287,6 +288,15 @@ Example, `slip/quiet-github.css`:
    @match  https://github.com/*
    ==/UserScript== */
 .footer, .js-notice { display: none !important; }
+```
+
+A three-finger swipe on the panel sends the page an `ur-swipe` event; a script decides what it
+does. `detail.direction` is `left`, `right`, `up` or `down`. Turn off the macOS three-finger swipe
+gestures, or macOS takes the swipe first. With three-finger drag on, a drag also sends the event.
+The config key `swipeDistance` sets the travel.
+
+```js
+addEventListener('ur-swipe', e => { if (e.detail.direction === 'left') history.back(); });
 ```
 
 Apply changes without restarting the pot:

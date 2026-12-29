@@ -314,6 +314,28 @@ struct LogicTests {
             expect(namedFrame.size.width == 360, "named preset width")
         }
 
+        // ── Swipe ─────────────────────────────────────────────────────────────
+        var swipe = SwipeRecognizer(distance: 0.1)
+        func fingers(_ count: Int, _ dx: CGFloat, _ dy: CGFloat = 0) -> [AnyHashable: CGPoint] {
+            Dictionary(uniqueKeysWithValues: (0..<count).map { (AnyHashable($0), CGPoint(x: 0.3 + 0.1 * CGFloat($0) + dx, y: 0.5 + dy)) })
+        }
+        expect(swipe.update(fingers(3, 0)) == nil, "swipe: touch down is not a swipe")
+        expect(swipe.update(fingers(3, 0.05)) == nil, "swipe: short travel")
+        expect(swipe.update(fingers(3, 0.15)) == .right, "swipe: three fingers right")
+        expect(swipe.update(fingers(3, 0.3)) == nil, "swipe: fires once per gesture")
+        expect(swipe.update(fingers(0, 0)) == nil && swipe.update(fingers(3, 0)) == nil
+               && swipe.update(fingers(3, -0.15)) == .left, "swipe: left after the fingers lift")
+        _ = swipe.update([:]); _ = swipe.update(fingers(3, 0))
+        expect(swipe.update(fingers(3, 0.02, 0.15)) == .up, "swipe: dominant axis wins")
+        _ = swipe.update([:]); _ = swipe.update(fingers(2, 0))
+        expect(swipe.update(fingers(2, 0.3)) == nil, "swipe: two fingers are a scroll")
+        _ = swipe.update([:]); _ = swipe.update(fingers(3, 0)); _ = swipe.update(fingers(2, 0.3))
+        expect(swipe.update(fingers(3, 0.15)) == nil, "swipe: a changed finger count restarts the travel")
+
+        var off = SwipeRecognizer(distance: 0)
+        _ = off.update(fingers(3, 0))
+        expect(off.update(fingers(3, 0.3)) == nil, "swipe: distance 0 disables")
+
         // ── sitesCommand ──────────────────────────────────────────────────────
         expect(defaults.sitesCommand == nil, "AppConfig: sitesCommand defaults to nil")
         let withCmd = try JSONDecoder().decode(AppConfig.self, from: Data("{\"sitesCommand\":\"echo []\"}".utf8))
@@ -360,5 +382,6 @@ PROJECT_DIR="$(pwd)"
     "${PROJECT_DIR}/Sources/UrBrowse/BrowseCommand.swift" \
     "${PROJECT_DIR}/Sources/UrBrowse/Slip.swift" \
     "${PROJECT_DIR}/Sources/UrBrowse/Replies.swift" \
+    "${PROJECT_DIR}/Sources/UrBrowse/Swipe.swift" \
     "${RUNNER}" -o "${BIN}")
 "${BIN}"

@@ -238,6 +238,8 @@ class SidebarPanel: NSPanel, NSToolbarDelegate, WKNavigationDelegate {
         wv.customUserAgent = Self.safariUserAgent
         wv.navigationDelegate = self
         wv.enableInspection()
+        wv.swipe = SwipeRecognizer(distance: config.swipeDistance)
+        wv.allowedTouchTypes = [.indirect]
         wv.onOpenExternally = { [weak self] in self?.openInExternalBrowser() }
         wv.onCopyURL        = { [weak self] in self?.copyCurrentURL() }
         return wv
